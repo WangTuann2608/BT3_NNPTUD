@@ -1,5 +1,5 @@
 // API URL
-const API_URL = 'http://localhost:3000/products';
+const API_URL = 'https://api.escuelajs.co/api/v1/products';
 
 // State management
 let allProducts = [];
