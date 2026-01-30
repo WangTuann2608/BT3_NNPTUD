@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Lý Sản Phẩm</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        h1 {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 1px;
+        }
+
+        td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+
+        /* Dòng đen trắng xen kẽ */
+        tbody tr:nth-child(odd) {
+            background-color: #000000;
+            color: white;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #ffffff;
+            color: #333;
+        }
+
+        tbody tr {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        tbody tr:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            z-index: 5;
+        }
+
+        .product-images {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .product-images img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            transition: transform 0.3s;
+        }
+
+        .product-images img:hover {
+            transform: scale(1.5);
+            z-index: 100;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .price {
+            font-weight: bold;
+            font-size: 1.2em;
+            color: #27ae60;
+        }
+
+        tbody tr:nth-child(odd) .price {
+            color: #2ecc71;
+        }
+
+        .description {
+            max-width: 300px;
+            line-height: 1.5;
+            font-size: 0.9em;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #3498db;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        tbody tr:nth-child(odd) .category-badge {
+            background: #e74c3c;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.5em;
+            color: #667eea;
+        }
+
+        .error {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2em;
+            color: #e74c3c;
+        }
+
+        /* Controls Section */
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .control-group {
+            margin-bottom: 15px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-sort {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .btn-sort.active {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .pagination-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .pagination-info {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .page-size-select {
+            padding: 8px 15px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .pagination-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-page {
+            padding: 8px 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-page:hover:not(:disabled) {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .btn-page:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-page.active {
+            background: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🛍️ Bảng Quản Lý Sản Phẩm</h1>
+        
+        <div class="table-wrapper">
+            <!-- Controls Section -->
+            <div class="controls">
+                <!-- Search -->
+                <div class="control-group">
+                    <label for="searchInput">🔍 Tìm kiếm theo tên sản phẩm:</label>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        class="search-box" 
+                        placeholder="Nhập tên sản phẩm cần tìm..."
+                    >
+                </div>
+
+                <!-- Sort Buttons -->
+                <div class="control-group">
+                    <label>📊 Sắp xếp:</label>
+                    <div class="button-group">
+                        <button class="btn btn-sort" onclick="sortData('price', 'asc')">
+                            💰 Giá tăng dần
+                        </button>
+                        <button class="btn btn-sort" onclick="sortData('price', 'desc')">
+                            💰 Giá giảm dần
+                        </button>
+                        <button class="btn btn-sort" onclick="sortData('title', 'asc')">
+                            🔤 Tên A→Z
+                        </button>
+                        <button class="btn btn-sort" onclick="sortData('title', 'desc')">
+                            🔤 Tên Z→A
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Items per page -->
+                <div class="control-group">
+                    <label for="pageSize">📄 Số sản phẩm mỗi trang:</label>
+                    <select id="pageSize" class="page-size-select">
+                        <option value="5">5 sản phẩm</option>
+                        <option value="10" selected>10 sản phẩm</option>
+                        <option value="20">20 sản phẩm</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="loading" class="loading">Đang tải dữ liệu...</div>
+            <table id="productTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tên Sản Phẩm</th>
+                        <th>Giá ($)</th>
+                        <th>Mô Tả</th>
+                        <th>Danh Mục</th>
+                        <th>Hình Ảnh</th>
+                    </tr>
+                </thead>
+                <tbody id="productBody">
+                </tbody>
+            </table>
+
+            <!-- Pagination -->
+            <div id="paginationControls" class="pagination-controls" style="display: none;">
+                <div class="pagination-info">
+                    <span id="paginationInfo"></span>
+                </div>
+                <div class="pagination-buttons">
+                    <button class="btn-page" id="btnFirst">⏮️ Đầu</button>
+                    <button class="btn-page" id="btnPrev">◀️ Trước</button>
+                    <span id="pageNumbers"></span>
+                    <button class="btn-page" id="btnNext">Sau ▶️</button>
+                    <button class="btn-page" id="btnLast">Cuối ⏭️</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
